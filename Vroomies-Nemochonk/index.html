@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b0e12">
+  <title>Vroomies — Skidmarks</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <div id="scene" aria-label="Circuit 3D Vroomies"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <header id="topbar">
+      <button id="brandButton" class="brand" aria-label="Retour au menu">
+        <span class="brand-mark">V</span>
+        <span><b>VROOMIES</b><small>SKIDMARKS / 1994</small></span>
+      </button>
+      <div class="topbar-right">
+        <span id="saveStatus" class="save-status"><i></i> SAUVEGARDE LOCALE</span>
+        <button id="settingsBtn" class="icon-button" aria-label="Ouvrir les réglages">⚙ <span>RÉGLAGES</span></button>
+      </div>
+    </header>
+
+    <section id="menu" class="screen menu-screen">
+      <div class="menu-hero">
+        <div class="eyebrow"><span></span> ARCADE RACING / TOP-DOWN</div>
+        <h1>VROOMIES<em>SKIDMARKS</em></h1>
+        <p class="hero-copy">Le bitume se souvient.<br><strong>Toi aussi, tu vas le remember.</strong></p>
+        <div class="mode-grid" role="group" aria-label="Choix du mode de jeu">
+          <button class="mode-card selected" data-mode="race">
+            <span class="mode-number">01</span>
+            <span class="mode-icon">◈</span>
+            <span><b>COURSE</b><small>Peloton · championnats</small></span>
+            <span class="mode-arrow">↗</span>
+          </button>
+          <button class="mode-card" data-mode="time">
+            <span class="mode-number">02</span>
+            <span class="mode-icon">◷</span>
+            <span><b>CONTRE-LA-MONTRE</b><small>Ghost · séries · records</small></span>
+            <span class="mode-arrow">↗</span>
+          </button>
+          <button class="mode-card" data-mode="championship">
+            <span class="mode-number">03</span>
+            <span class="mode-icon">♜</span>
+            <span><b>CHAMPIONNAT</b><small>3 manches · upgrades</small></span>
+            <span class="mode-arrow">↗</span>
+          </button>
+          <button class="mode-card" data-mode="career">
+            <span class="mode-number">04</span>
+            <span class="mode-icon">⌁</span>
+            <span><b>CHAUFFEUR DE FUITE</b><small>Missions · police · planque</small></span>
+            <span class="mode-arrow">↗</span>
+          </button>
+        </div>
+        <div class="menu-footnote"><span>SLIDE FIRST</span><span>32 VOITURES MAX</span><span>4 SAISONS</span></div>
+      </div>
+
+      <aside class="menu-panel">
+        <div class="panel-kicker">PROCHAINE SORTIE <span>●</span></div>
+        <div class="track-title">
+          <div>
+            <small>CIRCUIT</small>
+            <h2>LE QUARTIER</h2>
+          </div>
+          <span class="track-badge">90°</span>
+        </div>
+        <div class="track-stats">
+          <div><small>LONGUEUR</small><b>1,8 KM</b></div>
+          <div><small>VIRAGES</small><b>12</b></div>
+          <div><small>RECORD</small><b id="menuRecord">—:—.---</b></div>
+        </div>
+        <div class="panel-rule"></div>
+        <div class="quick-settings">
+          <label>
+            <span>Saison</span>
+            <select id="menuSeason">
+              <option value="spring">Printemps / fleuri</option>
+              <option value="summer">Été / sec</option>
+              <option value="autumn">Automne / feuilles</option>
+              <option value="winter">Hiver / neige</option>
+            </select>
+          </label>
+          <label>
+            <span>Météo</span>
+            <select id="menuWeather">
+              <option value="clear">Clair</option>
+              <option value="rain">Pluie</option>
+              <option value="fog">Brouillard</option>
+            </select>
+          </label>
+        </div>
+        <div class="selected-mode-line"><span id="selectedModeLabel">COURSE CLASSIQUE</span><b id="selectedModeDetail">7 ADVERSAIRES</b></div>
+        <button id="startBtn" class="primary-button"><span>LANCER LA COURSE</span><b>→</b></button>
+        <div class="panel-bottom"><span>⌨ CLAVIER</span><span>🎮 MANETTE</span><span>◉ GHOST</span></div>
+      </aside>
+    </section>
+
+    <section id="hud" class="hidden" aria-label="Tableau de bord">
+      <div class="hud-top-left">
+        <div class="hud-label">POSITION</div>
+        <div class="hud-big"><span id="positionValue">1</span><small id="positionTotal">/ 8</small></div>
+        <div class="hud-sub"><span id="lapValue">TOUR 1/2</span><span id="modeValue">COURSE</span></div>
+      </div>
+      <div class="hud-top-center">
+        <div id="raceTimer" class="race-timer">00:00.000</div>
+        <div id="raceMessage" class="race-message">LE QUARTIER / DÉPART</div>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-label">VITESSE</div>
+        <div class="speed-readout"><span id="speedValue">000</span><small>KM/H</small></div>
+        <div class="gear-row"><span id="gearValue">N</span><div class="gear-bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div id="driftMeter" class="drift-meter">
+        <div class="drift-label"><span>DRIFT</span><b id="driftValue">0</b></div>
+        <div class="drift-track"><i id="driftFill"></i></div>
+        <small id="driftHint">FREIN À MAIN + VI RAGE</small>
+      </div>
+      <div class="hud-bottom-left">
+        <div class="control-hint"><kbd>↑</kbd><kbd>↓</kbd><span>ACCÉL / FREIN</span></div>
+        <div class="control-hint"><kbd>←</kbd><kbd>→</kbd><span>DIRECTION</span></div>
+        <div class="control-hint"><kbd>ESPACE</kbd><span>FREIN À MAIN</span></div>
+        <div class="control-hint"><kbd>R</kbd><span>REMETTRE</span><kbd>ESC</kbd><span>PAUSE</span></div>
+      </div>
+      <div id="minimapWrap" class="minimap-wrap">
+        <div class="minimap-title"><span>LE QUARTIER</span><b id="minimapMode">LIVE</b></div>
+        <canvas id="minimap" width="220" height="220"></canvas>
+      </div>
+      <button id="pauseBtn" class="pause-button" aria-label="Pause">Ⅱ</button>
+      <div id="careerHud" class="career-hud hidden"><small>MISSION</small><b id="careerObjective">REJOINDRE LE POINT 1</b><span id="careerHeat">CHALEUR POLICE ●○○</span></div>
+    </section>
+
+    <div id="countdown" class="countdown hidden"><span>3</span><small>PRÊTS ?</small></div>
+    <div id="toast" class="toast hidden"></div>
+
+    <section id="pauseOverlay" class="overlay hidden">
+      <div class="overlay-card pause-card">
+        <div class="eyebrow"><span></span> COURSE EN PAUSE</div>
+        <h2>ON SE<br><em>REPREND ?</em></h2>
+        <p>Le bitume attendra. Les traces, elles, restent.</p>
+        <button id="resumeBtn" class="primary-button"><span>REPRENDRE</span><b>→</b></button>
+        <button id="restartBtn" class="secondary-button">RECOMMENCER LA COURSE</button>
+        <button id="quitBtn" class="text-button">QUITTER VERS LE MENU</button>
+      </div>
+    </section>
+
+    <section id="resultsOverlay" class="overlay hidden">
+      <div class="overlay-card results-card">
+        <div id="resultKicker" class="eyebrow"><span></span> COURSE TERMINÉE</div>
+        <h2 id="resultTitle">BON<br><em>DÉRAPAGE.</em></h2>
+        <div id="resultStats" class="result-stats"></div>
+        <div id="resultActions" class="result-actions"></div>
+      </div>
+    </section>
+
+    <section id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Réglages">
+      <div class="modal-card">
+        <div class="modal-header"><div><div class="eyebrow"><span></span> CONFIGURATION</div><h2>RÈGLAGES</h2></div><button id="closeSettingsBtn" class="close-button" aria-label="Fermer">×</button></div>
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3>COURSE</h3>
+            <label class="range-label"><span>Adversaires <output id="opponentsOutput">7</output></span><input id="opponentsInput" type="range" min="1" max="31" value="7"></label>
+            <label><span>Nombre de tours</span><select id="lapsInput"><option value="1">1 tour</option><option value="2" selected>2 tours</option><option value="3">3 tours</option><option value="5">5 tours</option></select></label>
+            <label><span>Niveau d'IA</span><select id="difficultyInput"><option value="0">Rookie</option><option value="1" selected>Pro</option><option value="2">Elite</option><option value="3">Insane</option></select></label>
+            <label><span>Caméra</span><select id="cameraInput"><option value="chase" selected>Chase haut</option><option value="north">Nord-up</option><option value="high">Vue haute</option></select></label>
+          </div>
+          <div class="settings-section">
+            <h3>AMBIANCE</h3>
+            <label><span>Saison</span><select id="seasonInput"><option value="spring">Printemps</option>
+              <option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option></select></label>
+            <label><span>Météo</span><select id="weatherInput"><option value="clear">Clair</option><option value="rain">Pluie</option><option value="fog">Brouillard</option></select></label>
+            <label><span>Lumière</span><select id="timeInput"><option value="day">Jour</option><option value="dusk">Crépuscule</option><option value="night">Nuit</option><option value="cycle">Cycle jour/nuit</option></select></label>
+            <label class="toggle-label"><span>Traces persistantes</span><input id="skidsInput" type="checkbox" checked><i></i></label>
+            <label class="toggle-label"><span>Dégâts visuels</span><input id="damageInput" type="checkbox" checked><i></i></label>
+            <label class="toggle-label"><span>Foule interactive</span><input id="crowdInput" type="checkbox" checked><i></i></label>
+          </div>
+          <div class="settings-section garage-section">
+            <h3>GARAGE / COULEUR</h3>
+            <div id="colorSwatches" class="color-swatches">
+              <button data-color="#d7ff3f" style="--swatch:#d7ff3f" class="selected" aria-label="Jaune"></button>
+              <button data-color="#ff5538" style="--swatch:#ff5538" aria-label="Rouge"></button>
+              <button data-color="#42a5ff" style="--swatch:#42a5ff" aria-label="Bleu"></button>
+              <button data-color="#f4f1df" style="--swatch:#f4f1df" aria-label="Blanc"></button>
+              <button data-color="#b06cff" style="--swatch:#b06cff" aria-label="Violet"></button>
+              <button data-color="#ff9f1c" style="--swatch:#ff9f1c" aria-label="Orange"></button>
+            </div>
+            <div class="garage-note"><span>✦</span><p>Recoloration instantanée.<br>Les épaves restent optionnelles.</p></div>
+            <div class="garage-buy"><span>CRÉDITS <b id="creditsValue">0</b></span><button id="buyCarBtn" class="secondary-button">ACHETER LA GT — 1200</button></div>
+            <button id="resetSaveBtn" class="text-button danger">EFFACER LES TRACES ET RECORDS</button>
+          </div>
+        </div>
+        <div class="modal-footer"><span>Les réglages sont enregistrés automatiquement.</span><button id="applySettingsBtn" class="primary-button"><span>APPLIQUER</span><b>✓</b></button></div>
+      </div>
+    </section>
+
+    <div id="rotateHint" class="rotate-hint hidden">TOURNE TON ÉCRAN POUR UNE MEILLEURE LISIBILITÉ</div>
+  </main>
+  <script src="vendor/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
