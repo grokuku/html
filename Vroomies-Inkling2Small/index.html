@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Vroomies — arcade de course vue du dessus, hommage à la Supercars 2 (Amiga). Contre-la-montre, course à 32, championnat, carrière, dérapages et tracés exigeants." />
+    <meta name="theme-color" content="#0d1b12" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff7a1a'/%3E%3Ctext x='50' y='74' font-size='58' text-anchor='middle' font-family='Arial Black' font-weight='900' fill='%23141a16'%3EV%3C/text%3E%3C/svg%3E" />
+    <title>Vroomies — Arcade de course vue du dessus</title>
+    <script type="module" crossorigin src="./assets/index-BJm13MrY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-WwRnuOd6.css">
+  </head>
+  <body>
+    <!-- Canvas three.js plein écran, injecté par main.ts -->
+    <div id="app"></div>
+
+    <!-- HUD en course (caché hors course) -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div class="hud-tl">
+        <div class="hud-tour" id="hud-tour">TOUR 1/3</div>
+        <div class="hud-sub">Tour&nbsp;: <span id="hud-last">—</span></div>
+        <div class="hud-sub hud-best">Meilleur&nbsp;: <span id="hud-best">—</span></div>
+      </div>
+      <div class="hud-tc">
+        <div class="hud-time-label">TEMPS</div>
+        <div class="hud-time" id="hud-time">0:00.000</div>
+        <div class="hud-delta hidden" id="hud-delta">+0.00 s</div>
+      </div>
+      <div class="hud-tr">
+        <div class="hud-position hidden" id="hud-position">P1<span class="hud-position-total">/32</span></div>
+        <div class="hud-speed"><span id="hud-speed">0</span><small>km/h</small></div>
+        <div class="hud-season" id="hud-season">ÉTÉ</div>
+        <div class="hud-clock" id="hud-clock">☀ 13:00</div>
+      </div>
+      <canvas id="minimap" class="minimap hidden" width="180" height="180" aria-hidden="true"></canvas>
+      <div class="hud-toast hidden" id="hud-toast"></div>
+      <div class="hud-countdown hidden" id="hud-countdown">3</div>
+      <div class="hud-career hidden" id="hud-career">
+        <div class="hc-phase" id="career-phase">PHASE 1/3 — POSITIONNEMENT</div>
+        <div class="hc-timer" id="career-timer">75.0</div>
+        <div class="hc-sub" id="career-sub">Rejoins le point de rendez-vous</div>
+        <div class="hc-stars" id="career-stars">☆☆☆</div>
+        <div class="hc-bar hidden" id="career-progress"><div class="hc-fill hc-fill-progress" id="career-progress-fill"></div></div>
+        <div class="hc-bar hc-contact hidden" id="career-contact" title="Contact police — restez en mouvement !"><div class="hc-fill hc-fill-contact" id="career-contact-fill"></div></div>
+        <div class="hc-police hidden" id="career-police">📻 POLICE ~— m</div>
+      </div>
+      <div class="hud-debug hidden" id="hud-debug"></div>
+    </div>
+
+    <!-- Menu principal -->
+    <div id="menu" class="screen">
+      <div class="menu-inner">
+        <div class="logo-badge">EST. 1989 · HOMMAGE AMIGA</div>
+        <h1 class="logo">VROOM<span>IES</span></h1>
+        <p class="tagline">Vroomies — arcade de course vue du dessus</p>
+        <div class="track-row" id="track-row" role="group" aria-label="Circuit">
+          <button class="track-btn" data-track="cote-azur">Côte d&rsquo;Azur<small>1,2 km · rapide</small></button>
+          <button class="track-btn" data-track="grand-circuit">Grand Circuit<small>4,8 km · pont iconique</small></button>
+          <button class="track-btn" data-track="siagne">Col de la Siagne<small>3,5 km · épingles &amp; tunnel</small></button>
+        </div>
+        <p class="track-desc" id="track-desc"></p>
+        <nav class="menu-nav">
+          <button class="btn btn-primary" id="btn-race">Course <em>— 32 voitures</em></button>
+          <div class="difficulty-row" id="difficulty-row" role="group" aria-label="Difficulté IA">
+            <button class="diff-btn" data-diff="novice">Novice</button>
+            <button class="diff-btn selected" data-diff="competitor">Compétiteur</button>
+            <button class="diff-btn" data-diff="expert">Expert</button>
+            <button class="diff-btn" data-diff="pro">Pro</button>
+          </div>
+          <button class="btn" id="btn-timetrial">Contre-la-montre</button>
+          <button class="btn btn-gold" id="btn-championship">Championnat <em>— 4 ou 6 manches</em></button>
+          <button class="btn btn-gold" id="btn-career">Carrière <em>— chauffeur de fuite</em></button>
+          <button class="btn" id="btn-garage">Garage <em>— voitures &amp; upgrades</em></button>
+          <button class="btn" id="btn-options">Options</button>
+        </nav>
+        <p class="menu-foot">Clavier ou gamepad · Entrée = valider · Échap = pause · H = minimap</p>
+        <p class="menu-credits">v1.0.0 · Three.js · TypeScript · Vite — aucun asset externe · projet perso · MIT</p>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div id="options" class="screen hidden">
+      <div class="panel">
+        <h2>Options</h2>
+        <div class="opt-group">
+          <h3>Audio</h3>
+          <label class="opt-row"><span>Volume général</span><input type="range" id="opt-master" min="0" max="100" step="1" /></label>
+          <label class="opt-row"><span>Moteur</span><input type="range" id="opt-engine" min="0" max="100" step="1" /></label>
+          <label class="opt-row"><span>Effets / dérapages</span><input type="range" id="opt-sfx" min="0" max="100" step="1" /></label>
+          <label class="opt-row opt-check"><span>Muet</span><input type="checkbox" id="opt-muted" /></label>
+        </div>
+        <div class="opt-group">
+          <h3>Saison <small>(grip, ambiance, météo — vaut pour tous les modes)</small></h3>
+          <div class="difficulty-row season-row" id="season-row" role="group" aria-label="Saison">
+            <button class="season-btn" data-season="ete">Été</button>
+            <button class="season-btn" data-season="automne">Automne</button>
+            <button class="season-btn" data-season="pluie">Pluie</button>
+            <button class="season-btn" data-season="hiver">Hiver</button>
+          </div>
+          <p class="opt-note" id="season-grip-note"></p>
+        </div>
+        <div class="opt-group">
+          <h3>Cycle jour / nuit <small>(ambiance — vaut pour tous les modes)</small></h3>
+          <div class="difficulty-row tod-row" id="tod-row" role="group" aria-label="Moment de la journée">
+            <button class="tod-btn selected" data-tod="cycle">Cycle 24 h</button>
+            <button class="tod-btn" data-tod="matin">Matin</button>
+            <button class="tod-btn" data-tod="midi">Midi</button>
+            <button class="tod-btn" data-tod="soir">Crépuscule</button>
+            <button class="tod-btn" data-tod="nuit">Nuit</button>
+          </div>
+          <p class="opt-note">Une journée complète ≈ 10 min réelles en mode Cycle. La nuit : brouillard plus dense, phares et lampadaires automatiques. Brouillard renforcé le matin en toute saison.</p>
+        </div>
+        <div class="opt-group">
+          <h3>Affichage</h3>
+          <label class="opt-row opt-check"><span>Minimap <small>(touche H)</small></span><input type="checkbox" id="opt-minimap" checked /></label>
+        </div>
+        <div class="opt-group">
+          <h3>Traces de pneus</h3>
+          <label class="opt-row opt-check"><span>Traces de pneus persistantes</span><input type="checkbox" id="opt-traces-persist" checked /></label>
+          <div class="opt-row-btns">
+            <button class="btn btn-small" id="btn-clear-traces">Effacer les traces de ce circuit</button>
+            <button class="btn btn-small" id="btn-clear-all-traces">Effacer toutes les traces</button>
+          </div>
+        </div>
+        <div class="opt-group">
+          <h3>Touches <small>(gamepad : mapping standard, non remapable)</small></h3>
+          <div id="bindings-list"></div>
+        </div>
+        <div class="opt-group">
+          <h3>Sauvegarde</h3>
+          <div class="opt-row-btns">
+            <button class="btn btn-small" id="btn-export">Exporter</button>
+            <button class="btn btn-small" id="btn-import">Importer…</button>
+            <input type="file" id="import-file" accept="application/json" class="hidden" />
+          </div>
+        </div>
+        <div class="panel-foot">
+          <button class="btn btn-primary" id="btn-options-back">Retour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Championnat : configuration / reprise -->
+    <div id="championship" class="screen hidden">
+      <div class="panel">
+        <h2>Championnat</h2>
+        <div id="championship-active" class="hidden">
+          <p class="champ-active-line">Championnat en cours — <strong id="champ-active-summary"></strong></p>
+          <ol class="results-laps champ-mini" id="champ-active-top"></ol>
+          <p class="champ-note">Le championnat est sauvegardé automatiquement — tu peux quitter et reprendre plus tard.</p>
+          <div class="panel-foot">
+            <button class="btn btn-danger" id="btn-champ-abandon">Abandonner</button>
+            <button class="btn btn-primary" id="btn-champ-resume">Reprendre</button>
+          </div>
+        </div>
+        <div id="championship-setup">
+          <div class="opt-group">
+            <h3>Longueur</h3>
+            <div class="difficulty-row" id="champ-length-row" role="group" aria-label="Longueur du championnat">
+              <button class="diff-btn selected" data-length="4">4 manches</button>
+              <button class="diff-btn" data-length="6">6 manches</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <h3>Tours par manche</h3>
+            <div class="difficulty-row" id="champ-laps-row" role="group" aria-label="Tours par manche">
+              <button class="diff-btn" data-laps="1">1 tour</button>
+              <button class="diff-btn" data-laps="2">2 tours</button>
+              <button class="diff-btn selected" data-laps="3">3 tours</button>
+              <button class="diff-btn" data-laps="5">5 tours</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <h3>Difficulté IA</h3>
+            <div class="difficulty-row" id="champ-diff-row" role="group" aria-label="Difficulté IA">
+              <button class="diff-btn" data-diff="novice">Novice</button>
+              <button class="diff-btn selected" data-diff="competitor">Compétiteur</button>
+              <button class="diff-btn" data-diff="expert">Expert</button>
+              <button class="diff-btn" data-diff="pro">Pro</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <h3>Programme</h3>
+            <ol class="champ-schedule" id="champ-schedule"></ol>
+            <p class="champ-note">Points&nbsp;: 25-18-15-12-10-8-6-4-2-1. Crédits&nbsp;= points × 10 + 150 par victoire. Titre de champion&nbsp;: +1500 crédits.</p>
+          </div>
+          <div class="panel-foot">
+            <button class="btn" id="btn-champ-back">Retour</button>
+            <button class="btn btn-primary" id="btn-champ-start">Lancer le championnat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Championnat : classement de manche -->
+    <div id="standings" class="screen overlay hidden">
+      <div class="panel">
+        <h2 id="standings-title">Manche terminée</h2>
+        <div class="results-best" id="standings-credits">+0 crédits</div>
+        <h3 class="standings-sub">Résultat de la manche</h3>
+        <ol class="results-laps standings-scroll" id="standings-round"></ol>
+        <h3 class="standings-sub">Classement du championnat</h3>
+        <ol class="results-laps standings-scroll" id="standings-total"></ol>
+        <div class="panel-foot">
+          <button class="btn" id="btn-standings-garage">Garage</button>
+          <button class="btn btn-danger" id="btn-standings-quit">Abandonner</button>
+          <button class="btn btn-primary" id="btn-standings-next">Manche suivante</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Championnat : classement final -->
+    <div id="championship-final" class="screen overlay hidden">
+      <div class="panel">
+        <h2 id="final-title">Championnat terminé</h2>
+        <div class="results-best" id="final-summary"></div>
+        <ol class="results-laps" id="final-standings"></ol>
+        <div class="panel-foot">
+          <button class="btn" id="btn-final-garage">Garage</button>
+          <button class="btn btn-primary" id="btn-final-menu">Menu principal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Garage -->
+    <div id="garage" class="screen hidden">
+      <div class="panel panel-wide">
+        <div class="garage-head">
+          <h2>Garage</h2>
+          <div class="garage-credits"><span id="garage-credits">0</span><small>crédits</small></div>
+        </div>
+        <div class="garage-equipment" id="garage-equipment"></div>
+        <div class="garage-layout">
+          <div class="garage-cars" id="garage-cars" role="listbox" aria-label="Voitures"></div>
+          <div class="garage-detail" id="garage-detail"></div>
+        </div>
+        <div class="panel-foot">
+          <button class="btn" id="btn-garage-back">Retour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carrière — chauffeur de fuite -->
+    <div id="career" class="screen hidden">
+      <div class="panel panel-wide career-panel">
+        <div class="garage-head">
+          <h2>Carrière <span class="career-title-sub">— chauffeur de fuite</span></h2>
+          <div class="garage-credits"><span id="career-credits">0</span><small>crédits</small></div>
+        </div>
+        <p class="career-tagline">Des cassettes. Des enveloppes. Pas de questions. <span id="career-total-earned"></span></p>
+        <div class="career-heat hidden" id="career-heat" title="Niveau de recherche — la police déploie +1 voiture par étoile, mais les primes montent de +10 %">RECHERCHE <span id="career-heat-stars"></span></div>
+        <div class="career-car" id="career-car">Voiture active : —</div>
+        <div class="career-offers" id="career-offers"></div>
+        <div class="panel-foot">
+          <button class="btn" id="btn-career-garage">Acheter une meilleure voiture</button>
+          <button class="btn" id="btn-career-back">Retour</button>
+        </div>
+        <div class="career-stats" id="career-stats"></div>
+        <h3 class="career-history-title">Historique</h3>
+        <table class="career-history-table" id="career-history">
+          <thead><tr><th></th><th>Contrat</th><th>Circuit</th><th>Résultat</th></tr></thead>
+          <tbody id="career-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Briefing de contrat (cassette VHS) -->
+    <div id="briefing" class="screen overlay hidden">
+      <div class="panel vhs">
+        <div class="vhs-head"><span class="vhs-dot"></span>CASSETTE <span id="briefing-tape">Nº 000</span><span class="vhs-rec">● REC</span></div>
+        <h2 class="vhs-title">BRIEFING — <span id="briefing-district">—</span></h2>
+        <div class="vhs-meta"><span id="briefing-stars" class="vhs-stars">★☆☆</span><span id="briefing-track" class="vhs-track">—</span><span id="briefing-reward" class="vhs-reward">0 cr</span></div>
+        <p class="vhs-body" id="briefing-text">—</p>
+        <div class="vhs-hint"><span class="vhs-hint-label" id="briefing-hint-kind">CB 100.1</span><span id="briefing-hint">—</span></div>
+        <div class="panel-foot">
+          <button class="btn" id="btn-briefing-refuse">Refuser</button>
+          <button class="btn btn-primary" id="btn-briefing-accept">Accepter la mission</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bilan de contrat -->
+    <div id="career-result" class="screen overlay hidden">
+      <div class="panel panel-narrow">
+        <h2 id="career-result-title">Mission accomplie</h2>
+        <div class="results-best" id="career-result-summary">—</div>
+        <ol class="results-laps" id="career-result-lines"></ol>
+        <div class="panel-foot">
+          <button class="btn" id="btn-career-result-menu">Menu principal</button>
+          <button class="btn" id="btn-career-result-career">Carrière</button>
+          <button class="btn btn-primary hidden" id="btn-career-result-next">Contrat suivant →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="screen overlay hidden">
+      <div class="panel panel-narrow">
+        <h2>Pause</h2>
+        <nav class="menu-nav">
+          <button class="btn btn-primary" id="btn-resume">Reprendre</button>
+          <button class="btn" id="btn-restart">Recommencer</button>
+          <button class="btn" id="btn-quit">Menu principal</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Résultats -->
+    <div id="results" class="screen overlay hidden">
+      <div class="panel">
+        <h2 id="results-title">Course terminée</h2>
+        <div class="results-best" id="results-best">—</div>
+        <div class="results-ghost hidden" id="results-ghost"></div>
+        <ol class="results-laps" id="results-laps"></ol>
+        <div class="panel-foot">
+          <button class="btn btn-primary" id="btn-retry">Retenter</button>
+          <button class="btn" id="btn-results-menu">Menu principal</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
