@@ -40,7 +40,7 @@ async function start() {
   const status = document.querySelector('#status');
   if (!canvas || !status) throw new Error('The page is missing its canvas or status element.');
 
-  const response = await fetch('./bloodtest.wasm');
+  const response = await fetch(new URL('./bloodtest.wasm', import.meta.url));
   if (!response.ok) throw new Error(`Wasm ${response.status}: ${response.statusText}`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {});
   const exports = instance.exports;

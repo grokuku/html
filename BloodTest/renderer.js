@@ -23,7 +23,7 @@ const SHADER_PATHS = {
 
 async function loadShaders() {
   const entries = await Promise.all(Object.entries(SHADER_PATHS).map(async ([name, path]) => {
-    const response = await fetch(path);
+    const response = await fetch(new URL(path, import.meta.url));
     if (!response.ok) throw new Error(`Shader ${path}: HTTP ${response.status}`);
     return [name, await response.text()];
   }));
