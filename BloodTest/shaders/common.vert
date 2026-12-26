@@ -67,14 +67,18 @@ vec3 scene_eye() {
     return target + (uCamera - target) * distance_scale;
 }
 
+vec4 world_to_clip(vec3 world) {
+    vec3 eye = scene_eye();
+    mat4 view = look_at(eye, vec3(0.0, 1.35, 0.0), vec3(0.0, 1.0, 0.0));
+    mat4 projection = perspective(radians(38.0), uAspect, 0.1, 100.0);
+    return projection * view * vec4(world, 1.0);
+}
+
 vec4 scene_transform(vec3 p, vec3 n, out vec3 world, out vec3 normal) {
     mat4 model = translation(vec3(0.0, -1.35, 0.0))
         * rotate_z(uTilt.y) * rotate_x(uTilt.x)
         * translation(vec3(0.0, 1.35, 0.0));
     world = (model * vec4(p, 1.0)).xyz;
     normal = normalize(mat3(model) * n);
-    vec3 eye = scene_eye();
-    mat4 view = look_at(eye, vec3(0.0, 1.35, 0.0), vec3(0.0, 1.0, 0.0));
-    mat4 projection = perspective(radians(38.0), uAspect, 0.1, 100.0);
-    return projection * view * vec4(world, 1.0);
+    return world_to_clip(world);
 }

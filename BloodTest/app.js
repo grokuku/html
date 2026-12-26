@@ -1,6 +1,6 @@
 import { Renderer } from './renderer.js';
 
-const GRID_SIZE = 48;
+const GRID_SIZE = 64;
 const INPUT_FLOATS = 7;
 
 function allocate(exports, count) {
@@ -81,7 +81,8 @@ async function start() {
   // The first liquid upload also allocates the vertex buffer; fill it now.
   exports.liquid_vertices(
     buffers.height.pointer, buffers.height.count,
-    buffers.liquidVertices.pointer, buffers.liquidVertices.count, n
+    buffers.liquidVertices.pointer, buffers.liquidVertices.count, n,
+    0.0, 0.0
   );
   renderer.updateLiquid(floats(exports, buffers.liquidVertices));
   renderer.uploadParticles(floats(exports, buffers.particles), exports.particle_count());
@@ -150,7 +151,8 @@ async function start() {
       );
       exports.liquid_vertices(
         buffers.height.pointer, buffers.height.count,
-        buffers.liquidVertices.pointer, buffers.liquidVertices.count, n
+        buffers.liquidVertices.pointer, buffers.liquidVertices.count, n,
+        input[0], input[1]
       );
       exports.particles(buffers.particles.pointer, buffers.particles.count, elapsed);
       renderer.updateLiquid(floats(exports, buffers.liquidVertices));

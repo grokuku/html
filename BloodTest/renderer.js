@@ -11,6 +11,7 @@ const VIEW_Z = {
 const SHADER_PATHS = {
   common: './shaders/common.vert',
   mesh: './shaders/mesh.vert',
+  liquidVertex: './shaders/liquid.vert',
   particlesVertex: './shaders/particles.vert',
   fullscreen: './shaders/fullscreen.vert',
   glassFragment: './shaders/glass.frag',
@@ -128,11 +129,12 @@ export class Renderer {
     const gl = this.gl;
     const s = this.shaders;
     const meshVertex = glsl(`${s.common}\n${s.mesh}`);
+    const liquidVertex = glsl(`${s.common}\n${s.liquidVertex}`);
     const particleVertex = glsl(`${s.common}\n${s.particlesVertex}`);
     const fullscreenVertex = glsl(s.fullscreen);
     this.programs = {
       background: makeProgram(gl, fullscreenVertex, glsl(s.backgroundFragment)),
-      blood: makeProgram(gl, meshVertex, glsl(s.bloodFragment)),
+      blood: makeProgram(gl, liquidVertex, glsl(s.bloodFragment)),
       glass: makeProgram(gl, meshVertex, glsl(s.glassFragment)),
       particles: makeProgram(gl, particleVertex, glsl(s.particlesFragment)),
       post: makeProgram(gl, fullscreenVertex, glsl(s.postFragment))
