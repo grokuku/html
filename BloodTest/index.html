@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#070b14">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b52b3d' d='M16 2C12 9 6 14 6 21a10 10 0 0 0 20 0C26 14 20 9 16 2Z'/%3E%3C/svg%3E">
+    <title>Blood — étude de surface</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="scene" aria-label="Un verre contenant du sang animé, inclinable à la souris"></canvas>
+      <div class="optical-vignette" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <p class="eyebrow"><span class="index">01</span> ÉTUDE DE SURFACE</p>
+        <h1>BLOOD</h1>
+        <p class="subtitle">Gravité, verre &amp; mémoire du liquide</p>
+      </header>
+
+      <aside class="annotation" aria-hidden="true">
+        <span class="annotation-line"></span>
+        <span>UN LIQUIDE<br>EN ÉQUILIBRE<br>INSTABLE</span>
+      </aside>
+
+      <footer class="footer">
+        <div class="status-row">
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="status" role="status">CHARGEMENT DU SIMULATEUR</span>
+        </div>
+        <div class="footer-meta">
+          <span>BLOOD / WASM</span>
+          <span>48 × 48 · HEIGHT FIELD</span>
+          <span>WEBGL2</span>
+        </div>
+      </footer>
+    </main>
+    <noscript>Cette expérience nécessite JavaScript et WebGL2.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
